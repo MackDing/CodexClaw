@@ -2,8 +2,30 @@ export type CommandPrefix = readonly string[];
 export type CommandPrefixList = readonly CommandPrefix[];
 
 export function parseCommandLine(value = ""): string[] {
-  const matches = String(value).match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) ?? [];
-  return matches.map((part) => part.replace(/^['"]|['"]$/g, ""));
+  const args: string[] = [];
+  let current = "";
+  let started = false;
+  let quote: string | null = null;
+
+  for (const char of String(value)) {
+    if (quote) {
+      if (char === quote) quote = null;
+      else current += char;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+      started = true;
+    } else if (/\s/.test(char)) {
+      if (started) args.push(current);
+      current = "";
+      started = false;
+    } else {
+      current += char;
+      started = true;
+    }
+  }
+
+  if (started) args.push(current);
+  return args;
 }
 
 export function hasForbiddenShellSyntax(value = ""): boolean {
