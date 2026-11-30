@@ -49,6 +49,20 @@ test("parseCommandLine keeps quoted arguments together", () => {
   ]);
 });
 
+test("parseCommandLine handles quotes inside a token and empty arguments", () => {
+  assert.deepEqual(parseCommandLine('git commit --message="fix: a bug"'), [
+    "git",
+    "commit",
+    "--message=fix: a bug"
+  ]);
+  assert.deepEqual(parseCommandLine("echo 'a b'c \"\" d"), [
+    "echo",
+    "a bc",
+    "",
+    "d"
+  ]);
+});
+
 test("hasForbiddenShellSyntax rejects shell control operators and newlines", () => {
   assert.equal(hasForbiddenShellSyntax("git status && pwd"), true);
   assert.equal(hasForbiddenShellSyntax("echo $(pwd)"), true);
